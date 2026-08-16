@@ -36,6 +36,24 @@ rules stay in one place even though the lookup cannot. If you also want part-gra
 HP, dismemberment and poise, that is `DamageKit` — a separate module, no
 dependency between them.
 
+## Install
+
+The repository is private, so whoever installs it needs access to
+`repo.billbert.co`.
+
+As a submodule, if you want `git pull` to bring updates:
+
+```bash
+git submodule add git@repo.billbert.co:yalt/DamageBusKit.git addons/DamageBusKit
+```
+
+Or copy the folder into `res://addons/DamageBusKit/`. There is no build step and no
+dependencies, so a plain copy works exactly as well and is easier to edit in
+place — which the porting caveats below assume you may want to.
+
+If you already committed the folder inline, `git rm -r --cached addons/DamageBusKit`
+first; `git submodule add` refuses a path that is already in the index.
+
 ## API
 
 ```csharp
