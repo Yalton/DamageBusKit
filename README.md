@@ -18,8 +18,9 @@ bus, not the routing half. See below.
 | `IFramePolicy.cs` | `IFramePolicy` (what ignores i-frames) and `DamageSourceTags` (what counts as the player's doing). |
 | `TargetCooldowns.cs` | `TargetCooldowns<T>` — per-target cooldown with dead-target eviction. |
 | `DamageBus.cs` | Composes the policies; `Resolve()` returns a decision. |
+| `KitLive.cs` | Prints the `[DamageBusKit] live` marker once per process. |
 
-No `Log.cs`: nothing here logs.
+No `Log.cs`: the only output is the one-time liveness marker.
 
 ## Scope — what this can and cannot do
 
@@ -38,21 +39,46 @@ dependency between them.
 
 ## Install
 
-The repository is private, so whoever installs it needs access to
-`repo.billbert.co`.
-
-As a submodule, if you want `git pull` to bring updates:
-
 ```bash
-git submodule add git@repo.billbert.co:yalt/DamageBusKit.git addons/DamageBusKit
+git submodule add git@repo.billbert.co:artifactory/DamageBusKit.git addons/DamageBusKit
 ```
 
-Or copy the folder into `res://addons/DamageBusKit/`. There is no build step and no
-dependencies, so a plain copy works exactly as well and is easier to edit in
-place — which the porting caveats below assume you may want to.
+Submodule only: do not copy or edit the kit's files. If you already committed the
+folder inline, `git rm -r --cached addons/DamageBusKit` first; `git submodule add`
+refuses a path that is already in the index.
 
-If you already committed the folder inline, `git rm -r --cached addons/DamageBusKit`
-first; `git submodule add` refuses a path that is already in the index.
+## Wiring
+
+No autoload and no setup step. Create one `DamageBus` for the game and send every
+hit through it once your own code has found the target:
+
+```csharp
+using Godot;
+using DamageBusKit;
+
+public partial class Combat : Node
+{
+    // Creating the bus prints "[DamageBusKit] live" once.
+    private readonly DamageBus _bus = new(new IFramePolicy().Bypass("instakill"));
+
+    private float _health = 100f, _armor = 10f, _durability = 50f;
+
+    public void OnHit(float damage, float armorPen, string weaponId)
+    {
+        var d = _bus.Resolve(new DamageRequest(damage, armorPen, Source: "player_weapon", Id: weaponId),
+                             new TargetArmor(HasIFrames: false, _armor, _durability));
+        _armor = d.NewArmorValue;
+        _durability = d.NewArmorDurability;
+        if (d.Result == DamageResult.Hit) _health -= d.FinalDamage;
+        GD.Print($"{d.Result}: health {_health}");
+    }
+}
+```
+
+Running the game prints `[DamageBusKit] live` once, when the first kit object
+is created or `ArmorModel` is first used. The kit has no Godot dependency, so it
+writes the marker with `System.Console.WriteLine`, which lands on the same stdout
+as `GD.Print`.
 
 ## API
 

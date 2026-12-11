@@ -1,0 +1,21 @@
+name: DamageBusKit
+ecosystem: godot-csharp
+version: 0.1.0
+summary: "One damage funnel: armor penetration and durability, i-frame bypass, hit attribution."
+replaces:
+  - "armor reduction and armor penetration math"
+  - "armor that breaks or loses durability when hit"
+  - "invincibility frames that some damage types ignore"
+  - "deciding whether damage counts as the player's"
+  - "a per-target cooldown for hit sounds or ricochet effects"
+install: "git submodule add git@repo.billbert.co:artifactory/DamageBusKit.git addons/DamageBusKit"
+setup: []
+entry:
+  - "DamageBus"
+  - "DamageBus.Resolve"
+  - "IFramePolicy"
+  - "TargetCooldowns"
+liveness: "[DamageBusKit] live"
+docs: README.md
+example: README.md#wiring
+test: "godot --headless --path ../DamageBusKit.demo -- --smoke"

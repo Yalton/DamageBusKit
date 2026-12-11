@@ -29,6 +29,7 @@ public sealed class TargetCooldowns<T> where T : notnull
 
     public TargetCooldowns(double cooldownSeconds, double pruneIntervalSeconds = 5.0)
     {
+        KitLive.Announce();
         _cooldownSeconds = cooldownSeconds;
         _pruneIntervalSeconds = pruneIntervalSeconds;
         _lastPrune = double.NegativeInfinity;

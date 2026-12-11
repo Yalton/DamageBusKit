@@ -20,6 +20,9 @@ namespace DamageBusKit;
 /// </remarks>
 public sealed class IFramePolicy
 {
+    /// <summary>Creates one. The first kit object in a process prints the liveness marker.</summary>
+    public IFramePolicy() => KitLive.Announce();
+
     private readonly HashSet<string> _exactIds = new(StringComparer.Ordinal);
     private readonly List<string> _prefixes = new();
 

@@ -13,6 +13,9 @@ namespace DamageBusKit;
 /// </remarks>
 public static class ArmorModel
 {
+    // The first use of any kit type prints the liveness marker.
+    static ArmorModel() => KitLive.Announce();
+
     /// <summary>
     /// Fraction of incoming damage that survives armor: 0, 0.5 or 1.
     /// </summary>
